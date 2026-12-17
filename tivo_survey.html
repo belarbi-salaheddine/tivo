@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#E85A3C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>TIVO | الخرجات والرحلات في الجزائر: شاركنا تجربتك</title>
+  <meta name="description" content="استبيان سريع (أقل من دقيقتين) حول تجربتك وتفضيلاتك في الخرجات والرحلات السياحية داخل الجزائر." />
+
+  <!-- Open Graph / Facebook / WhatsApp -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="TIVO | الخرجات والرحلات في الجزائر: شاركنا تجربتك" />
+  <meta property="og:description" content="استبيان سريع (أقل من دقيقتين) حول تجربتك وتفضيلاتك في الخرجات والرحلات السياحية داخل الجزائر." />
+  <meta property="og:image" content="tivo_survey.jpeg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TIVO | الخرجات والرحلات في الجزائر: شاركنا تجربتك" />
+  <meta name="twitter:description" content="استبيان سريع (أقل من دقيقتين) حول تجربتك وتفضيلاتك في الخرجات والرحلات السياحية داخل الجزائر." />
+  <meta name="twitter:image" content="tivo_survey.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --primary: #E85A3C;
+      --primary-dark: #D0482C;
+      --primary-light: #FFF1ED;
+      --navy: #14284B;
+      --gold: #F59E0B;
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --radius: 16px;
+      --shadow-sm: 0 2px 8px rgba(20, 40, 75, 0.05);
+      --shadow-md: 0 10px 30px rgba(20, 40, 75, 0.08);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(232, 90, 60, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 90% 90%, rgba(20, 40, 75, 0.06) 0%, transparent 45%);
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 680px;
+      margin: 0 auto;
+      position: relative;
+      background: transparent;
+    }
+
+    /* Header */
+    .top-bar {
+      flex-shrink: 0;
+      padding: 14px 20px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-svg {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-name {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      color: var(--navy);
+    }
+
+    .brand-tag {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .step-badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--navy);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: calc(100% - 40px);
+      margin: 0 auto;
+      height: 5px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--gold));
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Main Scrollable Content Area */
+    .stage {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 20px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .slide {
+      display: none;
+      flex-direction: column;
+      margin: auto 0;
+      animation: fadeSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide.exit-next {
+      animation: fadeSlideOutNext 0.25s ease forwards;
+    }
+
+    .slide.exit-prev {
+      animation: fadeSlideOutPrev 0.25s ease forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeSlideOutNext {
+      to {
+        opacity: 0;
+        transform: translateY(-14px);
+      }
+    }
+
+    @keyframes fadeSlideOutPrev {
+      to {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+    }
+
+    /* Welcome Card */
+    .welcome-card {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      text-align: center;
+    }
+
+    .welcome-cover {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .welcome-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .welcome-desc {
+      font-size: 0.96rem;
+      color: var(--muted);
+      line-height: 1.75;
+      margin-bottom: 18px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .meta-chip {
+      background: #F1F5F9;
+      color: var(--navy);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    /* Section Label */
+    .section-pill {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .q-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .q-required {
+      color: var(--primary);
+      margin-right: 4px;
+    }
+
+    /* Options List */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 56px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      box-shadow: var(--shadow-sm);
+      user-select: none;
+    }
+
+    .option-card:active {
+      transform: scale(0.985);
+    }
+
+    .option-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 4px 14px rgba(232, 90, 60, 0.14);
+    }
+
+    .option-indicator {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #CBD5E1;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+      background: #FFFFFF;
+    }
+
+    .option-card.selected .option-indicator {
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+
+    .option-card.selected .option-indicator::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: #FFFFFF;
+      border-radius: 50%;
+    }
+
+    .option-text {
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .option-card.selected .option-text {
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    /* Other Input */
+    .other-wrap {
+      margin-top: 10px;
+      display: none;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .other-wrap.show {
+      display: block;
+    }
+
+    .text-input, .textarea-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .textarea-input {
+      min-height: 140px;
+      resize: none;
+      line-height: 1.65;
+    }
+
+    .text-input:focus, .textarea-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(232, 90, 60, 0.12);
+    }
+
+    .helper-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* Error Toast */
+    .error-msg {
+      color: #DC2626;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 12px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .error-msg.show {
+      display: flex;
+    }
+
+    /* Bottom Navigation Bar (Thumb Zone) */
+    .bottom-bar {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 12px 20px calc(12px + var(--safe-bottom));
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      z-index: 20;
+    }
+
+    .btn {
+      height: 52px;
+      border-radius: 14px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(232, 90, 60, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 108px;
+      background: #F1F5F9;
+      color: var(--navy);
+    }
+
+    .btn-secondary:hover {
+      background: #E2E8F0;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Success Screen */
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #ECFDF5;
+      color: #10B981;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+      font-size: 2rem;
+    }
+
+    .share-btn {
+      background: var(--navy);
+      color: #FFFFFF;
+      margin-top: 12px;
+    }
+
+    .restart-link {
+      display: inline-block;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .swipe-hint {
+      text-align: center;
+      font-size: 0.74rem;
+      color: #94A3B8;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .app-shell {
+        height: 92dvh;
+        margin: 4dvh auto;
+        border-radius: 28px;
+        border: 1px solid var(--border);
+        background: rgba(250, 250, 250, 0.92);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TIVO Logo">
+          <defs>
+            <linearGradient id="tivoGrad" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#E85A3C"/>
+              <stop offset="100%" stop-color="#F59E0B"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="29" stroke="url(#tivoGrad)" stroke-width="5"/>
+          <path d="M22 48C22 39 39 37 39 27C39 20 31 18 28 16" stroke="url(#tivoGrad)" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="43" cy="18" r="4" fill="#F59E0B"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">TIVO</span>
+          <span class="brand-tag">السفر، برؤية جديدة</span>
+        </div>
+      </div>
+      <div class="step-badge" id="stepBadge">البداية</div>
+    </header>
+
+    <!-- Progress -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- Main Stage -->
+    <main class="stage" id="stage">
+      <!-- Slides injected dynamically by JS -->
+    </main>
+
+    <!-- Bottom Thumb-Zone Navigation -->
+    <footer class="bottom-bar" id="bottomBar" style="display: none;">
+      <button type="button" class="btn btn-secondary" id="prevBtn">السابق</button>
+      <button type="button" class="btn btn-primary" id="nextBtn">التالي</button>
+    </footer>
+  </div>
+
+  <script>
+    // الرابط المباشر لـ Google Apps Script Web App
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz_XYBSjHDHKYKizH0vmwPEAtw2lAdUp5dYgRuJa5p5Y_aUHxyJ5N7yGyF8zsz7eGyBmQ/exec";
+    const STORAGE_KEY = "tivo_survey_state_v2";
+
+    const questions = [
+      {
+        id: "q1",
+        section: "القسم الأول: تجربتك في التخطيط للخرجات",
+        title: "متى كانت آخر مرة فكّرت فيها بالقيام بخرجة أو رحلة سياحية داخل الجزائر؟",
+        type: "radio",
+        required: true,
+        options: [
+          "هذا الأسبوع",
+          "خلال الشهر الماضي",
+          "منذ بضعة أشهر",
+          "منذ أكثر من سنة",
+          "لم أخرج منذ مدة طويلة رغم رغبتي في ذلك"
+        ]
+      },
+      {
+        id: "q2",
+        section: "القسم الأول: تجربتك في التخطيط للخرجات",
+        title: "عند تفكيرك في تلك الخرجة أو أثناء التخطيط لها، ما هو الشعور الغالب الذي انتابك؟",
+        type: "radio",
+        required: true,
+        hasOther: true,
+        options: [
+          "الحماس والرغبة في تغيير الجو والاكتشاف",
+          "الحيرة والتردد في اختيار الوجهة المناسبة",
+          "القلق من سوء التنظيم أو عدم وضوح البرنامج والتكاليف",
+          "الإحباط لعدم وجود رفقة مناسبة تشاركني نفس الاهتمام"
+        ]
+      },
+      {
+        id: "q3",
+        section: "القسم الأول: تجربتك في التخطيط للخرجات",
+        title: "كيف تصرفت في النهاية بخصوص تلك الخرجة؟",
+        type: "radio",
+        required: true,
+        hasOther: true,
+        options: [
+          "خرجت بمفردي",
+          "خرجت مع أصدقاء أو أفراد من العائلة",
+          "انضممت إلى رحلة منظمة مع وكالة سياحية أو مرشد",
+          "ألغيت الفكرة أو أجّلتها"
+        ]
+      },
+      {
+        id: "q4",
+        section: "القسم الثاني: التحضير واكتشاف المكان",
+        title: "قبل زيارة مكان سياحي أو تاريخي في الجزائر أو أثناء وجودك فيه، ما هي أكثر معلومة شعرت أنك بحاجة إليها ولم تجدها بسهولة أو بوضوح؟",
+        type: "radio",
+        required: true,
+        hasOther: true,
+        options: [
+          "القصة التاريخية والثقافية الحقيقية للمكان بأسلوب شيق وموثوق",
+          "تفاصيل عملية دقيقة (أفضل وقت للزيارة، مسار الوصول، نصائح محلية)",
+          "التقاليد والعادات المحلية والأكلات أو الحرف التي تشتهر بها المنطقة",
+          "ترشيحات لأماكن قريبة غير معروفة تستحق الزيارة"
+        ]
+      },
+      {
+        id: "q5",
+        section: "القسم الثاني: التحضير واكتشاف المكان",
+        title: "أين تبحث عادةً عندما تريد التأكد من معلومة حول معلم أو وجهة سياحية في الجزائر؟",
+        type: "radio",
+        required: true,
+        options: [
+          "مواقع التواصل الاجتماعي (فيسبوك، تيك توك، إنستغرام)",
+          "محرك البحث جوجل",
+          "سؤال الأصدقاء أو سكان المنطقة",
+          "أجد صعوبة في إيجاد مصدر واحد موثوق ومنظم"
+        ]
+      },
+      {
+        id: "q6",
+        section: "القسم الثاني: التحضير واكتشاف المكان",
+        title: "عند استخدامك لتلك الطريقة في البحث عن المعلومات، ما أكثر عقبة أو إزعاج يواجهك غالباً؟",
+        type: "radio",
+        required: true,
+        hasOther: true,
+        options: [
+          "تضارب المعلومات وعدم دقتها: أجد روايات مختلفة ولا أعرف أيهما الصحيح والموثوق",
+          "تشتت المعلومات وصعوبة الوصول: أضطر للبحث في عشرات المنشورات أو الصفحات لجمع صورة كاملة",
+          "معلومات قديمة أو غير محدثة: التفاصيل لا تعكس الواقع الحالي للمكان (أوقات العمل، الحالة، الطرق)",
+          "غياب الجانب التفاعلي والمباشر: أحتاج إجابة سريعة لسؤال محدد ولا أجد من يجيبني فوراً",
+          "لا أواجه مشكلة تذكر: الطريقة التي أستخدمها كافية بالنسبة لي"
+        ]
+      },
+      {
+        id: "q7",
+        section: "القسم الثالث: الرفقة والتنظيم",
+        title: "لو أتيحت لك فرصة الانضمام إلى رحلة سياحية منظمة ومؤطرة قريباً، ما هو نوع الوجهة أو النشاط الذي يجذبك أكثر وتفضل البدء به؟",
+        type: "radio",
+        required: true,
+        hasOther: true,
+        options: [
+          "المعالم التاريخية والأثرية والمدن العتيقة: (قصور، متاحف، آثار رومانية أو إسلامية، أحياء تاريخية)",
+          "الطبيعة والمناظر الخلابة والمشي (الهايكينغ): (غابات، شلالات، جبال، بحيرات، محميات طبيعية)",
+          "المدن الساحلية والاستجمام الهادئ: (جولات بحرية، موانئ، استكشاف المدن الساحلية)",
+          "السياحة الثقافية والتراثية المحلية: (اكتشاف الحرف التقليدية، الأكلات الشعبية، والعادات المحلية)",
+          "المغامرة والأنشطة الحركية: (تخييم، تسلق، رياضات طبيعية)"
+        ]
+      },
+      {
+        id: "q8",
+        section: "القسم الثالث: الرفقة والتنظيم",
+        title: "بناءً على تجربتك السابقة (أو ما سمعته من تجارب المقربين)، ما أكثر أمر يزعجك أو يجعلك تتردد في التعامل مع الوكالات السياحية أو المرشدين المحليين؟",
+        type: "radio",
+        required: true,
+        hasOther: true,
+        options: [
+          "عدم الالتزام بالمواعيد أو تغيير البرنامج بشكل مفاجئ",
+          "الاكتظاظ الكبير وعدم الاهتمام براحة كل فرد في المجموعة",
+          "ضعف المحتوى المعرفي (مرشد يكتفي بالمرافقة دون شرح تاريخي وثقافي غني)",
+          "غموض الأسعار أو وجود مصاريف إضافية غير معلنة",
+          "لم يسبق لي التعامل مع وكالة سياحية أو مرشد"
+        ]
+      },
+      {
+        id: "q9",
+        section: "القسم الرابع: كلمة أخيرة",
+        title: "لو توفرت أداة رقمية تساعدك على التخطيط لخرجاتك السياحية داخل الجزائر بسهولة أكبر (سواء من حيث المعلومة الموثوقة أو إيجاد رفقة وتنظيم مناسب)، ما هي أهم ميزة أو خدمة تتمنى أن تجدها فيها لتعتمد عليها فعلاً؟",
+        type: "textarea",
+        required: false,
+        placeholder: "اكتب فكرتك أو الميزة التي تتمناها بكل حرية..."
+      },
+      {
+        id: "q10",
+        section: "القسم الرابع: كلمة أخيرة",
+        title: "إذا كنت مهتماً بتجربة هذه الأداة فور جاهزيتها ومشاركتنا رأيك في تطويرها، اترك وسيلة تواصل تفضلها (بريد إلكتروني أو رقم واتساب)",
+        type: "text",
+        required: false,
+        placeholder: "مثال: name@email.com أو 05XX XX XX XX",
+        helper: "اختياري — لن نشارك بياناتك مع أي جهة خارجية."
+      }
+    ];
+
+    // State
+    let state = loadState();
+    let currentStep = state.currentStep ?? -1; // -1 = Welcome, 0..9 = Questions, 10 = Success
+    let answers = state.answers ?? {};
+    let otherTexts = state.otherTexts ?? {};
+    let isSubmitting = false;
+
+    const stage = document.getElementById("stage");
+    const bottomBar = document.getElementById("bottomBar");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const stepBadge = document.getElementById("stepBadge");
+    const progressFill = document.getElementById("progressFill");
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        if (parsed.currentStep === questions.length) return {};
+        return parsed;
+      } catch {
+        return {};
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentStep,
+          answers,
+          otherTexts
+        }));
+      } catch {}
+    }
+
+    function clearState() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+    }
+
+    function vibrate(ms = 12) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch {}
+      }
+    }
+
+    function updateChrome() {
+      if (currentStep === -1) {
+        stepBadge.textContent = "البداية";
+        progressFill.style.width = "0%";
+        bottomBar.style.display = "none";
+      } else if (currentStep >= 0 && currentStep < questions.length) {
+        stepBadge.textContent = `${currentStep + 1} / ${questions.length}`;
+        progressFill.style.width = `${((currentStep + 1) / questions.length) * 100}%`;
+        bottomBar.style.display = "flex";
+        prevBtn.style.visibility = "visible";
+        prevBtn.textContent = currentStep === 0 ? "البداية" : "السابق";
+        nextBtn.innerHTML = currentStep === questions.length - 1 ? "إرسال الإجابات ✓" : "التالي";
+        nextBtn.disabled = isSubmitting;
+      } else {
+        stepBadge.textContent = "تم الإرسال";
+        progressFill.style.width = "100%";
+        bottomBar.style.display = "none";
+      }
+    }
+
+    function render() {
+      stage.scrollTop = 0;
+      updateChrome();
+
+      if (currentStep === -1) {
+        stage.innerHTML = `
+          <div class="slide active">
+            <div class="welcome-card">
+              <img src="tivo_survey.jpeg" alt="TIVO - الخرجات والرحلات في الجزائر" class="welcome-cover" onerror="this.style.display='none'" />
+              <div class="pill-tag">✨ استبيان سريع — TIVO</div>
+              <h1 class="welcome-title">الخرجات والرحلات في الجزائر: شاركنا تجربتك</h1>
+              <p class="welcome-desc">
+                أهلاً بك! سواء كنت من عشاق السفر والخرجات، أو ممن يتمنون الخروج لكن تمنعهم بعض العوائق، يهمنا جداً أن نتعرف على تجربتك الواقعية وتفضيلاتك عند التفكير في زيارة أي مكان داخل الجزائر.
+                <br><br>
+                أجب بعفوية تامة: لا توجد إجابات مثالية أو خاطئة، تجربتك الشخصية هي الأهم.
+              </p>
+              <div class="meta-row">
+                <span class="meta-chip">⏱ أقل من دقيقتين</span>
+                <span class="meta-chip">📝 10 أسئلة قصيرة</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-full" id="startBtn">
+                ابدأ الاستبيان الآن ←
+              </button>
+            </div>
+          </div>
+        `;
+        document.getElementById("startBtn").addEventListener("click", () => {
+          vibrate(15);
+          goToStep(0);
+        });
+        return;
+      }
+
+      if (currentStep >= questions.length) {
+        stage.innerHTML = `
+          <div class="slide active">
+            <div class="welcome-card">
+              <div class="success-icon">✓</div>
+              <h2 class="welcome-title">شكراً لمشاركتك وقتك وتجربتك معنا!</h2>
+              <p class="welcome-desc">
+                تم حفظ إجاباتك بنجاح. رأيك يساعدنا في بناء تجربة سياحية ذكية وموثوقة تليق بالمسافر في الجزائر.
+              </p>
+              <button type="button" class="btn btn-primary btn-full share-btn" id="shareBtn">
+                شارك الاستبيان مع أصدقائك 🔗
+              </button>
+              <div id="shareFeedback" class="helper-hint" style="color: #10B981; display:none;">تم نسخ الرابط بنجاح!</div>
+              <a class="restart-link" id="restartBtn">إرسال إجابة جديدة</a>
+            </div>
+          </div>
+        `;
+        document.getElementById("shareBtn").addEventListener("click", shareSurvey);
+        document.getElementById("restartBtn").addEventListener("click", () => {
+          answers = {};
+          otherTexts = {};
+          clearState();
+          goToStep(-1);
+        });
+        return;
+      }
+
+      const q = questions[currentStep];
+      const currentVal = answers[q.id] || "";
+      const isOtherSelected = q.hasOther && currentVal.startsWith("أخرى: ");
+      const otherTextVal = otherTexts[q.id] || "";
+
+      let bodyHtml = "";
+
+      if (q.type === "radio") {
+        const optsHtml = q.options.map((opt) => {
+          const selected = currentVal === opt ? "selected" : "";
+          return `
+            <div class="option-card ${selected}" role="radio" aria-checked="${selected ? 'true' : 'false'}" data-value="${escapeHtml(opt)}" tabindex="0">
+              <div class="option-indicator"></div>
+              <span class="option-text">${escapeHtml(opt)}</span>
+            </div>
+          `;
+        }).join("");
+
+        const otherHtml = q.hasOther ? `
+          <div class="option-card ${isOtherSelected ? 'selected' : ''}" role="radio" aria-checked="${isOtherSelected ? 'true' : 'false'}" data-value="__OTHER__" tabindex="0">
+            <div class="option-indicator"></div>
+            <span class="option-text">أخرى (حدد إجابتك)</span>
+          </div>
+          <div class="other-wrap ${isOtherSelected ? 'show' : ''}" id="otherWrap">
+            <input type="text" class="text-input" id="otherInput" placeholder="اكتب إجابتك هنا..." value="${escapeHtml(otherTextVal)}" />
+          </div>
+        ` : "";
+
+        bodyHtml = `<div class="options-list" id="optionsList">${optsHtml}${otherHtml}</div>`;
+      } else if (q.type === "textarea") {
+        bodyHtml = `
+          <textarea class="textarea-input" id="textField" placeholder="${escapeHtml(q.placeholder || '')}">${escapeHtml(currentVal)}</textarea>
+          <p class="helper-hint">يمكنك تخطي هذا السؤال والانتقال مباشرة إذا رغبت.</p>
+        `;
+      } else {
+        bodyHtml = `
+          <input type="text" class="text-input" id="textField" placeholder="${escapeHtml(q.placeholder || '')}" value="${escapeHtml(currentVal)}" dir="auto" />
+          ${q.helper ? `<p class="helper-hint">${escapeHtml(q.helper)}</p>` : ""}
+        `;
+      }
+
+      stage.innerHTML = `
+        <div class="slide active" id="currentSlide">
+          <span class="section-pill">${escapeHtml(q.section)}</span>
+          <h2 class="q-title">
+            ${escapeHtml(q.title)}
+            ${q.required ? '<span class="q-required">*</span>' : ''}
+          </h2>
+          ${bodyHtml}
+          <div class="error-msg" id="errorMsg">⚠️ يرجى اختيار إجابة أو كتابتها للمتابعة.</div>
+          <div class="swipe-hint">يمكنك السحب لليمين أو اليسار للتنقل</div>
+        </div>
+      `;
+
+      bindSlideEvents(q);
+    }
+
+    function bindSlideEvents(q) {
+      if (q.type === "radio") {
+        const cards = stage.querySelectorAll(".option-card");
+        const otherWrap = document.getElementById("otherWrap");
+        const otherInput = document.getElementById("otherInput");
+
+        cards.forEach(card => {
+          card.addEventListener("click", () => {
+            vibrate(12);
+            hideError();
+            cards.forEach(c => {
+              c.classList.remove("selected");
+              c.setAttribute("aria-checked", "false");
+            });
+            card.classList.add("selected");
+            card.setAttribute("aria-checked", "true");
+
+            const val = card.getAttribute("data-value");
+            if (val === "__OTHER__") {
+              if (otherWrap) {
+                otherWrap.classList.add("show");
+                setTimeout(() => otherInput && otherInput.focus(), 100);
+              }
+              answers[q.id] = "أخرى: " + (otherTexts[q.id] || "");
+              saveState();
+            } else {
+              if (otherWrap) otherWrap.classList.remove("show");
+              answers[q.id] = val;
+              saveState();
+              // تقديم تلقائي سلس عند اختيار خيار عادي
+              setTimeout(() => {
+                if (currentStep < questions.length - 1) {
+                  goToStep(currentStep + 1);
+                }
+              }, 260);
+            }
+          });
+        });
+
+        if (otherInput) {
+          otherInput.addEventListener("input", (e) => {
+            hideError();
+            otherTexts[q.id] = e.target.value;
+            answers[q.id] = "أخرى: " + e.target.value;
+            saveState();
+          });
+        }
+      } else {
+        const field = document.getElementById("textField");
+        if (field) {
+          field.addEventListener("input", (e) => {
+            hideError();
+            answers[q.id] = e.target.value;
+            saveState();
+          });
+        }
+      }
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("errorMsg");
+      if (!el) return;
+      el.textContent = "⚠️ " + msg;
+      el.classList.add("show");
+      vibrate(30);
+    }
+
+    function hideError() {
+      const el = document.getElementById("errorMsg");
+      if (el) el.classList.remove("show");
+    }
+
+    function validateCurrentStep() {
+      if (currentStep < 0 || currentStep >= questions.length) return true;
+      const q = questions[currentStep];
+      const val = (answers[q.id] || "").trim();
+
+      if (q.required) {
+        if (!val) {
+          showError("يرجى اختيار إجابة للمتابعة.");
+          return false;
+        }
+        if (q.hasOther && val === "أخرى:") {
+          showError("يرجى كتابة إجابتك في خانة (أخرى).");
+          const otherInput = document.getElementById("otherInput");
+          if (otherInput) otherInput.focus();
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function goToStep(step) {
+      currentStep = step;
+      saveState();
+      render();
+    }
+
+    async function submitSurvey() {
+      if (isSubmitting) return;
+      isSubmitting = true;
+      nextBtn.disabled = true;
+      nextBtn.innerHTML = `<span class="spinner"></span> جاري الإرسال...`;
+
+      const payload = {};
+      questions.forEach(q => {
+        payload[q.id] = (answers[q.id] || "").trim();
+      });
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        clearState();
+        currentStep = questions.length;
+        render();
+        launchConfetti();
+      } catch (err) {
+        showError("حدث خطأ أثناء الإرسال. يرجى التحقق من اتصال الإنترنت والمحاولة مجدداً.");
+      } finally {
+        isSubmitting = false;
+        updateChrome();
+      }
+    }
+
+    function launchConfetti() {
+      if (typeof confetti === "function") {
+        confetti({
+          particleCount: 80,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ["#E85A3C", "#F59E0B", "#14284B", "#10B981"]
+        });
+      }
+    }
+
+    async function shareSurvey() {
+      const shareData = {
+        title: "TIVO | الخرجات والرحلات في الجزائر",
+        text: "شاركنا تجربتك في الخرجات والرحلات داخل الجزائر (أقل من دقيقتين):",
+        url: window.location.href
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch {}
+      }
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        const fb = document.getElementById("shareFeedback");
+        if (fb) fb.style.display = "block";
+      } catch {}
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Button listeners
+    prevBtn.addEventListener("click", () => {
+      vibrate(10);
+      if (currentStep > -1) goToStep(currentStep - 1);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      vibrate(12);
+      if (!validateCurrentStep()) return;
+      if (currentStep < questions.length - 1) {
+        goToStep(currentStep + 1);
+      } else {
+        submitSurvey();
+      }
+    });
+
+    // Swipe gestures for mobile
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    stage.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    stage.addEventListener("touchend", (e) => {
+      if (currentStep < 0 || currentStep >= questions.length) return;
+      const tag = e.target.tagName.toLowerCase();
+      if (tag === "input" || tag === "textarea") return;
+
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+
+      if (Math.abs(dx) > 65 && Math.abs(dy) < 50) {
+        // RTL: swipe right = next, swipe left = prev
+        if (dx > 0) {
+          if (validateCurrentStep() && currentStep < questions.length - 1) {
+            goToStep(currentStep + 1);
+          }
+        } else {
+          if (currentStep > 0) goToStep(currentStep - 1);
+        }
+      }
+    }, { passive: true });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>

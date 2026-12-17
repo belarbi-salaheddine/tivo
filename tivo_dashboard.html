@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIVO Analytics | لوحة تحليل نتائج الاستبيان</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #E85A3C;
+      --primary-light: #FFF1ED;
+      --navy: #14284B;
+      --navy-soft: #1E3A6B;
+      --gold: #F59E0B;
+      --green: #10B981;
+      --bg: #F6F7FB;
+      --surface: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --radius: 18px;
+      --shadow: 0 6px 24px rgba(20, 40, 75, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    /* Top Bar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+
+    .navbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-svg {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--navy);
+      letter-spacing: 0.06em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFF;
+    }
+
+    .btn-primary:hover { background: #D0482C; }
+
+    .btn-navy {
+      background: var(--navy);
+      color: #FFF;
+    }
+
+    .btn-navy:hover { background: var(--navy-soft); }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--navy);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover { background: #F1F5F9; }
+
+    /* Container */
+    .container {
+      max-width: 1280px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+    }
+
+    /* Status Banner */
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .status-banner.live {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #065F46;
+    }
+
+    .status-banner.warn {
+      background: #FFFBEB;
+      border-color: #FDE68A;
+      color: #92400E;
+    }
+
+    .status-banner.error {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: #991B1B;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-left: 8px;
+      background: currentColor;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--primary);
+    }
+
+    .kpi-card.navy::before { background: var(--navy); }
+    .kpi-card.gold::before { background: var(--gold); }
+    .kpi-card.green::before { background: var(--green); }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+
+    .kpi-value.small-text {
+      font-size: 1.05rem;
+      line-height: 1.45;
+    }
+
+    .kpi-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Section Title */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 28px 0 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 480px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chart-badge {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .chart-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 260px;
+      width: 100%;
+    }
+
+    /* Open-ended Answers */
+    .search-input {
+      width: 100%;
+      max-width: 320px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.88rem;
+      background: var(--surface);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(232, 90, 60, 0.12);
+    }
+
+    .ideas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .idea-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .idea-text {
+      font-size: 0.92rem;
+      color: var(--text);
+      line-height: 1.65;
+      margin-bottom: 10px;
+    }
+
+    .idea-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Table */
+    .table-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+    }
+
+    th, td {
+      padding: 13px 16px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #F8FAFC;
+      color: var(--navy);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .copy-pill {
+      background: #F1F5F9;
+      color: var(--navy);
+      border: none;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-pill:hover { background: #E2E8F0; }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+    }
+
+    @media print {
+      .nav-actions, .search-input, .copy-pill, #statusBanner { display: none !important; }
+      body { background: #FFF; padding-bottom: 0; }
+      .chart-card, .kpi-card, .table-card, .idea-card { box-shadow: none; break-inside: avoid; }
+    }
+
+    /* Lock Screen */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #14284B 0%, #1E3A6B 60%, #0F1D36 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lock-screen.hidden {
+      display: none;
+    }
+
+    .lock-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 36px 28px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .lock-logo {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+    }
+
+    .lock-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: var(--navy);
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .lock-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .lock-input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      margin-bottom: 12px;
+    }
+
+    .lock-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(232, 90, 60, 0.14);
+    }
+
+    .lock-btn {
+      width: 100%;
+      justify-content: center;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+
+    .lock-error {
+      color: #DC2626;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    .app-wrapper.locked {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Lock Screen -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <svg class="lock-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="tivoGradLock" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#E85A3C"/>
+            <stop offset="100%" stop-color="#F59E0B"/>
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" stroke="url(#tivoGradLock)" stroke-width="5"/>
+        <path d="M22 48C22 39 39 37 39 27C39 20 31 18 28 16" stroke="url(#tivoGradLock)" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="43" cy="18" r="4" fill="#F59E0B"/>
+      </svg>
+      <div class="lock-title">TIVO ANALYTICS</div>
+      <div class="lock-sub">أدخل كلمة السر للوصول إلى لوحة الإحصائيات</div>
+      <form id="loginForm">
+        <input type="password" id="passwordInput" class="lock-input" placeholder="كلمة السر" autocomplete="off" required />
+        <button type="submit" class="btn btn-primary lock-btn">🔓 دخول</button>
+      </form>
+      <div class="lock-error" id="lockError"></div>
+    </div>
+  </div>
+
+  <div class="app-wrapper locked" id="appWrapper">
+  <!-- Header -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="brand">
+        <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="tivoGrad" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#E85A3C"/>
+              <stop offset="100%" stop-color="#F59E0B"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="29" stroke="url(#tivoGrad)" stroke-width="5"/>
+          <path d="M22 48C22 39 39 37 39 27C39 20 31 18 28 16" stroke="url(#tivoGrad)" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="43" cy="18" r="4" fill="#F59E0B"/>
+        </svg>
+        <div>
+          <div class="brand-title">TIVO ANALYTICS</div>
+          <div class="brand-sub">لوحة تحليل نتائج استبيان الخرجات والرحلات</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-outline" id="refreshBtn">🔄 تحديث البيانات</button>
+        <button class="btn btn-outline" onclick="window.print()">🖨️ طباعة تقرير</button>
+        <button class="btn btn-primary" id="exportCsvBtn">📥 تصدير CSV</button>
+        <button class="btn btn-navy" id="lockBtn">🔒 قفل</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Status Banner -->
+    <div class="status-banner warn" id="statusBanner">
+      <span id="statusText"><span class="status-dot"></span> جاري الاتصال بقاعدة البيانات...</span>
+      <span id="lastSyncTime" style="font-size:0.8rem; opacity:0.85;"></span>
+    </div>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">إجمالي المشاركين</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-hint">عدد الإجابات المسجلة فعلياً</div>
+      </div>
+      <div class="kpi-card navy">
+        <div class="kpi-label">المهتمون بتجربة التطبيق</div>
+        <div class="kpi-value" id="kpiLeads">0</div>
+        <div class="kpi-hint" id="kpiLeadsRate">تركوا وسيلة تواصل (بريد/واتساب)</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-label">أكثر نوع رحلات طلباً</div>
+        <div class="kpi-value small-text" id="kpiTopActivity">—</div>
+        <div class="kpi-hint">من إجابات السؤال 7</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">آخر مشاركة مسجلة</div>
+        <div class="kpi-value small-text" id="kpiLastDate">—</div>
+        <div class="kpi-hint">تحديث تلقائي عند فتح الصفحة</div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <div class="section-header">
+      <h2 class="section-title">📊 التحليل البياني للأسئلة (1 – 8)</h2>
+    </div>
+    <section class="charts-grid" id="chartsGrid"></section>
+
+    <!-- Open Ended Q9 -->
+    <div class="section-header">
+      <h2 class="section-title">💡 الميزات والأفكار المقترحة (السؤال 9)</h2>
+      <input type="text" class="search-input" id="ideaSearch" placeholder="ابحث داخل الاقتراحات..." />
+    </div>
+    <section id="ideasContainer"></section>
+
+    <!-- Leads Q10 -->
+    <div class="section-header">
+      <h2 class="section-title">📬 قائمة المهتمين بتجربة التطبيق (السؤال 10)</h2>
+    </div>
+    <section class="table-card" id="leadsContainer"></section>
+  </main>
+
+  </div>
+
+  <script>
+    // رابط واجهة برمجة التطبيقات (API) لقاعدة البيانات
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz_XYBSjHDHKYKizH0vmwPEAtw2lAdUp5dYgRuJa5p5Y_aUHxyJ5N7yGyF8zsz7eGyBmQ/exec";
+
+    Chart.defaults.font.family = "'IBM Plex Sans Arabic', sans-serif";
+    Chart.defaults.color = "#334155";
+
+    const PALETTE = [
+      "#E85A3C",
+      "#14284B",
+      "#F59E0B",
+      "#10B981",
+      "#3B82F6",
+      "#8B5CF6",
+      "#64748B"
+    ];
+
+    const QUESTION_CONFIG = [
+      { id: "q1", section: "القسم 1", type: "doughnut", title: "متى كانت آخر مرة فكّرت فيها بالقيام بخرجة أو رحلة داخل الجزائر؟" },
+      { id: "q2", section: "القسم 1", type: "bar", title: "الشعور الغالب أثناء التفكير أو التخطيط للخرجة" },
+      { id: "q3", section: "القسم 1", type: "doughnut", title: "كيف تصرفت في النهاية بخصوص تلك الخرجة؟" },
+      { id: "q4", section: "القسم 2", type: "bar", title: "أكثر معلومة احتاجها المشارك ولم يجدها بسهولة" },
+      { id: "q5", section: "القسم 2", type: "doughnut", title: "أين يبحث المشاركون عادةً للتأكد من المعلومة؟" },
+      { id: "q6", section: "القسم 2", type: "bar", title: "أكثر عقبة أو إزعاج أثناء البحث عن المعلومات" },
+      { id: "q7", section: "القسم 3", type: "bar", title: "نوع الوجهة أو النشاط الأكثر جذباً للمشاركين" },
+      { id: "q8", section: "القسم 3", type: "bar", title: "أكثر أمر يزعج المشاركين مع الوكالات أو المرشدين" }
+    ];
+
+    let allRows = [];
+    let chartInstances = [];
+
+    function shortenLabel(label, maxLen = 34) {
+      if (!label) return "غير محدد";
+      const clean = String(label).trim();
+      return clean.length > maxLen ? clean.slice(0, maxLen) + "…" : clean;
+    }
+
+    function countValues(rows, key) {
+      const map = {};
+      rows.forEach(r => {
+        let val = (r[key] || "").trim();
+        if (!val) return;
+        if (val.startsWith("أخرى:")) val = "أخرى (إجابة مخصصة)";
+        map[val] = (map[val] || 0) + 1;
+      });
+      return Object.entries(map).sort((a, b) => b[1] - a[1]);
+    }
+
+    function destroyCharts() {
+      chartInstances.forEach(c => c.destroy());
+      chartInstances = [];
+    }
+
+    function formatDate(str) {
+      if (!str) return "—";
+      const d = new Date(str);
+      if (isNaN(d.getTime())) return str;
+      return d.toLocaleDateString("ar-DZ", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderDashboard(rows) {
+      allRows = rows;
+      destroyCharts();
+
+      const total = rows.length;
+      const leads = rows.filter(r => (r.q10 || "").trim().length > 0);
+      const leadPct = total ? Math.round((leads.length / total) * 100) : 0;
+      const q7Counts = countValues(rows, "q7");
+      const topAct = q7Counts.length ? shortenLabel(q7Counts[0][0], 42) : "—";
+      const lastDate = rows.length ? formatDate(rows[rows.length - 1].timestamp) : "—";
+
+      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiLeads").textContent = leads.length;
+      document.getElementById("kpiLeadsRate").textContent = `${leadPct}% من إجمالي المشاركين`;
+      document.getElementById("kpiTopActivity").textContent = topAct;
+      document.getElementById("kpiLastDate").textContent = lastDate;
+
+      // Charts
+      const grid = document.getElementById("chartsGrid");
+      grid.innerHTML = "";
+
+      if (!total) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">لا توجد إجابات مسجلة في قاعدة البيانات بعد.</div>`;
+      } else {
+        QUESTION_CONFIG.forEach((cfg) => {
+          const card = document.createElement("div");
+          card.className = "chart-card";
+          card.innerHTML = `
+            <span class="chart-badge">${cfg.section}</span>
+            <h3 class="chart-title">${cfg.title}</h3>
+            <div class="chart-box"><canvas id="chart_${cfg.id}"></canvas></div>
+          `;
+          grid.appendChild(card);
+
+          const entries = countValues(rows, cfg.id);
+          const labels = entries.map(e => shortenLabel(e[0], 30));
+          const fullLabels = entries.map(e => e[0]);
+          const values = entries.map(e => e[1]);
+
+          const ctx = document.getElementById(`chart_${cfg.id}`).getContext("2d");
+          const isBar = cfg.type === "bar";
+
+          const chart = new Chart(ctx, {
+            type: cfg.type,
+            data: {
+              labels,
+              datasets: [{
+                label: "عدد الإجابات",
+                data: values,
+                backgroundColor: PALETTE.slice(0, Math.max(values.length, 1)),
+                borderRadius: isBar ? 8 : 0,
+                borderWidth: isBar ? 0 : 2,
+                borderColor: "#FFFFFF"
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              indexAxis: isBar ? "y" : undefined,
+              plugins: {
+                legend: {
+                  display: !isBar,
+                  position: "bottom",
+                  labels: { boxWidth: 12, font: { size: 11 } }
+                },
+                tooltip: {
+                  callbacks: {
+                    title: (items) => fullLabels[items[0].dataIndex] || "",
+                    label: (item) => {
+                      const v = item.raw;
+                      const p = total ? Math.round((v / total) * 100) : 0;
+                      return ` ${v} مشارك (${p}%)`;
+                    }
+                  }
+                }
+              },
+              scales: isBar ? {
+                x: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } },
+                y: { ticks: { font: { size: 11 } } }
+              } : {}
+            }
+          });
+          chartInstances.push(chart);
+        });
+      }
+
+      renderIdeas(document.getElementById("ideaSearch").value || "");
+      renderLeads(leads);
+    }
+
+    function renderIdeas(filter = "") {
+      const container = document.getElementById("ideasContainer");
+      const q = filter.trim().toLowerCase();
+      const ideas = allRows
+        .filter(r => (r.q9 || "").trim().length > 0)
+        .filter(r => !q || r.q9.toLowerCase().includes(q));
+
+      if (!ideas.length) {
+        container.innerHTML = `<div class="empty-state">لا توجد اقتراحات مسجلة مطابقة للبحث حالياً.</div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="ideas-grid">` + ideas.map(r => `
+        <div class="idea-card">
+          <p class="idea-text">${escapeHtml(r.q9)}</p>
+          <div class="idea-meta">
+            <span>${formatDate(r.timestamp)}</span>
+            ${r.q7 ? `<span>${escapeHtml(shortenLabel(r.q7, 22))}</span>` : ""}
+          </div>
+        </div>
+      `).join("") + `</div>`;
+    }
+
+    function renderLeads(leads) {
+      const container = document.getElementById("leadsContainer");
+      if (!leads.length) {
+        container.innerHTML = `<div class="empty-state">لم يترك أي مشارك وسيلة تواصل بعد.</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>وسيلة التواصل</th>
+              <th>النشاط المفضل</th>
+              <th>التاريخ</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${leads.map((r, i) => `
+              <tr>
+                <td>${i + 1}</td>
+                <td dir="ltr" style="text-align:right; font-weight:600;">${escapeHtml(r.q10)}</td>
+                <td>${escapeHtml(shortenLabel(r.q7, 36))}</td>
+                <td>${formatDate(r.timestamp)}</td>
+                <td>
+                  <button class="copy-pill" onclick="copyText('${escapeHtml(r.q10).replace(/'/g, "\\'")}', this)">نسخ</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    window.copyText = async function(text, btn) {
+      try {
+        await navigator.clipboard.writeText(text);
+        const old = btn.textContent;
+        btn.textContent = "تم النسخ ✓";
+        setTimeout(() => btn.textContent = old, 1400);
+      } catch {}
+    };
+
+    async function fetchLiveData() {
+      const banner = document.getElementById("statusBanner");
+      const textEl = document.getElementById("statusText");
+      const syncEl = document.getElementById("lastSyncTime");
+      const refreshBtn = document.getElementById("refreshBtn");
+
+      refreshBtn.disabled = true;
+      banner.className = "status-banner warn";
+      textEl.innerHTML = `<span class="status-dot"></span> جاري تحديث النتائج من قاعدة البيانات...`;
+
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL + "?t=" + Date.now(), {
+          method: "GET",
+          redirect: "follow"
+        });
+        const json = await res.json();
+
+        if (json && Array.isArray(json.rows)) {
+          banner.className = "status-banner live";
+          textEl.innerHTML = `<span class="status-dot"></span> متصل مباشرة بقاعدة البيانات — عدد المشاركات: ${json.rows.length}`;
+          syncEl.textContent = "آخر تحديث: " + new Date().toLocaleTimeString("ar-DZ", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          renderDashboard(json.rows);
+        } else {
+          throw new Error("Invalid response");
+        }
+      } catch (err) {
+        banner.className = "status-banner error";
+        textEl.innerHTML = `<span class="status-dot"></span> تعذر تحميل البيانات من الخادم حالياً. يرجى المحاولة مرة أخرى لاحقاً.`;
+        syncEl.textContent = "";
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
+    function exportCSV() {
+      if (!allRows.length) return;
+      const headers = ["timestamp", "q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10"];
+      const csvRows = [
+        headers.join(","),
+        ...allRows.map(r => headers.map(h => `"${String(r[h] || "").replace(/"/g, '""')}"`).join(","))
+      ];
+      const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tivo_survey_results.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", fetchLiveData);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCSV);
+    document.getElementById("ideaSearch").addEventListener("input", e => renderIdeas(e.target.value));
+
+    const DASHBOARD_PASSWORD = "tivo31";
+    const AUTH_KEY = "tivo_dashboard_auth";
+
+    function unlockDashboard() {
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("appWrapper").classList.remove("locked");
+      document.getElementById("lockError").textContent = "";
+      fetchLiveData();
+    }
+
+    function lockDashboard() {
+      sessionStorage.removeItem(AUTH_KEY);
+      document.getElementById("passwordInput").value = "";
+      document.getElementById("lockError").textContent = "";
+      document.getElementById("appWrapper").classList.add("locked");
+      document.getElementById("lockScreen").classList.remove("hidden");
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const input = document.getElementById("passwordInput").value.trim();
+      if (input === DASHBOARD_PASSWORD) {
+        sessionStorage.setItem(AUTH_KEY, "1");
+        unlockDashboard();
+      } else {
+        document.getElementById("lockError").textContent = "كلمة السر غير صحيحة، حاول مرة أخرى.";
+        document.getElementById("passwordInput").focus();
+      }
+    });
+
+    document.getElementById("lockBtn").addEventListener("click", lockDashboard);
+
+    if (sessionStorage.getItem(AUTH_KEY) === "1") {
+      unlockDashboard();
+    }
+  </script>
+</body>
+</html>
